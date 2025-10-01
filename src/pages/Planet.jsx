@@ -1,0 +1,36 @@
+import { useState, useEffect } from "react";
+import axios from "axios";
+import Planets from "../components/Planets.jsx";
+// import apiService from "../utilities/apiService.mjs";
+
+export default function Planet() {
+  const [data, setData] = useState(null);
+
+  let urlStr = "https://swapi.info/api/planets";
+
+  useEffect(() => {
+    async function getData() {
+      try {
+        let res = await axios.get(urlStr);
+
+        res.data.length = 10;
+
+        setData(res.data);
+      } catch (err) {
+        console.error(err.message);
+      }
+    }
+
+    getData();
+  }, []);
+
+  let loading = () => {
+    return <h1>Loading...</h1>;
+  };
+
+  let loaded = () => data.map((per, i) => {
+    return <Planets key={i} {...per} />;
+  });
+
+  return data ? <div className="container">{loaded()}</div> : loading();
+}
